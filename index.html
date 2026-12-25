@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>13th month pay calculator</title>
+    <meta
+      name="description"
+      content="A Philippine 13th month pay calculator. Enter a monthly or total basic salary to see total basic pay divided by 12, plus any amount above the ₱90,000 tax-exempt ceiling. Styled like a pay slip."
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #e9eef2;
+        --card: #fff;
+        --ink: #15283a;
+        --mute: #566a7c;
+        --line: #c5d1db;
+        --acc: #0b6e5f;
+        box-sizing: border-box;
+        padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --bg: #0f1a23;
+          --card: #172632;
+          --ink: #e7eff5;
+          --mute: #9db0c0;
+          --line: #324656;
+          --acc: #5fd0b8;
+        }
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #0f1a23;
+        --card: #172632;
+        --ink: #e7eff5;
+        --mute: #9db0c0;
+        --line: #324656;
+        --acc: #5fd0b8;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+
+      main {
+        max-width: 30rem;
+        margin: auto;
+        padding: 1.25rem;
+      }
+
+      h1 {
+        font-size: 1.6rem;
+        margin: 0 0 0.25rem;
+      }
+
+      p {
+        margin: 0 0 1rem;
+        color: var(--mute);
+      }
+
+      section {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+      }
+
+      label {
+        display: block;
+        font-size: 0.875rem;
+        color: var(--mute);
+      }
+
+      input {
+        width: 100%;
+        font: inherit;
+        color: var(--ink);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 0.5rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      input:focus-visible,
+      button:focus-visible {
+        outline: 2px solid var(--acc);
+        outline-offset: 2px;
+      }
+
+      button {
+        font: inherit;
+        margin-top: 0.5rem;
+        padding: 0.5rem 0.9rem;
+        border: 1px solid var(--acc);
+        background: none;
+        color: var(--acc);
+        border-radius: 4px;
+        cursor: pointer;
+      }
+
+      fieldset {
+        border: 0;
+        padding: 0;
+        margin: 0 0 0.75rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+
+      fieldset label {
+        color: var(--ink);
+      }
+
+      input[type="radio"] {
+        width: auto;
+        margin-right: 0.35rem;
+        accent-color: var(--acc);
+      }
+
+      [hidden] {
+        display: none;
+      }
+
+      dl {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 0.35rem 1rem;
+        margin: 0;
+        font-variant-numeric: tabular-nums;
+      }
+
+      dd {
+        margin: 0;
+        text-align: right;
+      }
+
+      .total {
+        border-top: 3px double var(--line);
+        padding-top: 0.6rem;
+        font-weight: 700;
+        color: var(--acc);
+        font-size: 1.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>13th month pay</h1>
+      <p>Total basic salary earned this year ÷ 12.</p>
+      <section>
+        <fieldset aria-label="What to enter">
+          <label
+            ><input type="radio" id="monthlyMode" name="mode" value="monthly" checked />Monthly
+            basic salary</label
+          >
+          <label><input type="radio" name="mode" value="total" />Total basic salary</label>
+        </fieldset>
+        <div id="monthly">
+          <label for="base">Monthly basic salary (₱)</label>
+          <input id="base" type="number" min="0" inputmode="decimal" />
+          <label for="count">Months worked this year</label>
+          <input
+            id="count"
+            type="number"
+            min="0"
+            max="12"
+            step="any"
+            value="12"
+            inputmode="decimal"
+          />
+        </div>
+        <div id="total" hidden>
+          <label for="earned">Total basic salary earned this year (₱)</label>
+          <input id="earned" type="number" min="0" inputmode="decimal" />
+          <p>Leave out unpaid absences, overtime and most allowances.</p>
+        </div>
+      </section>
+      <section>
+        <label for="other">Other bonuses this year (₱, optional, for tax)</label>
+        <input id="other" type="number" min="0" inputmode="decimal" />
+      </section>
+      <section aria-live="polite">
+        <dl>
+          <dt>Total basic salary earned</dt>
+          <dd id="sum"></dd>
+          <dt>Tax-free part of 13th month</dt>
+          <dd id="free"></dd>
+          <dt>Amount over ₱90,000 ceiling (taxable)</dt>
+          <dd id="tax"></dd>
+          <dt class="total">13th month pay</dt>
+          <dd class="total" id="pay"></dd>
+        </dl>
+      </section>
+      <p>
+        This is an estimate based on PD 851. The ₱90,000 ceiling covers 13th month pay and other
+        bonuses combined.
+      </p>
+    </main>
+    <script>
+      const monthlyMode = document.getElementById("monthlyMode");
+      const monthlyFields = document.getElementById("monthly");
+      const totalFields = document.getElementById("total");
+      const baseInput = document.getElementById("base");
+      const countInput = document.getElementById("count");
+      const earnedInput = document.getElementById("earned");
+      const otherInput = document.getElementById("other");
+      const sumOutput = document.getElementById("sum");
+      const freeOutput = document.getElementById("free");
+      const taxOutput = document.getElementById("tax");
+      const payOutput = document.getElementById("pay");
+
+      const currency = new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" });
+
+      function num(el) {
+        return Math.max(0, parseFloat(el.value) || 0);
+      }
+
+      function calc() {
+        const monthly = monthlyMode.checked;
+        monthlyFields.hidden = !monthly;
+        totalFields.hidden = monthly;
+        const sum = monthly ? num(baseInput) * Math.min(12, num(countInput)) : num(earnedInput);
+        const pay = sum / 12;
+        const taxable = Math.max(0, pay + num(otherInput) - 90000);
+        sumOutput.textContent = currency.format(sum);
+        freeOutput.textContent = currency.format(Math.min(pay, 90000));
+        taxOutput.textContent = currency.format(taxable);
+        payOutput.textContent = currency.format(pay);
+      }
+
+      document.addEventListener("input", calc);
+
+      calc();
+    </script>
+  </body>
+</html>
